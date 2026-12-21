@@ -109,7 +109,7 @@ h2{font-size:min(9.4cqw,6.2cqh,50px)}
 .gift.un .open>*{animation:up .6s cubic-bezier(.2,.8,.2,1) both}
 .gift.un .open>svg{animation:pop .7s cubic-bezier(.3,1.6,.5,1) both}
 .gift .open>:nth-child(2){animation-delay:.2s!important}.gift .open>:nth-child(3){animation-delay:.4s!important}
-.shut svg{animation:wob 2.4s ease-in-out infinite;transform-origin:50% 90%}
+.shut svg{animation:wob 2.4s ease-in-out 1;transform-origin:50% 90%}
 @keyframes wob{0%,70%,100%{transform:none}76%{transform:rotate(-4deg)}84%{transform:rotate(4deg)}92%{transform:rotate(-2deg)}}
 @keyframes pop{from{transform:scale(.3) rotate(-14deg);opacity:0}}
 </style>
@@ -429,7 +429,7 @@ $('#go').onclick=()=>{sound(true);next()};
 $('#again').onclick=()=>{S.forEach(s=>s.classList.remove('un'));show(0)};
 addEventListener('keydown',e=>{if(e.key==='ArrowRight')next();if(e.key==='ArrowLeft')prev()});
 
-// muzică: tobă, bas și un monitor cardiac, generate în browser
+// muzică: tobă, bas și acorduri, generate în browser
 let ac,out,on=false,due=0,step=0;const beat=60/104;
 const tone=(type,f,t,d,g,f2)=>{const o=ac.createOscillator(),a=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
   if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+.12);
@@ -441,7 +441,6 @@ const plan=()=>{if(!on||ac.state!=='running')return;
   while(due<ac.currentTime+.3){
     const r=roots[(step>>3)%4],h=step%2;
     if(!h){tone('sine',130,due,.3,.8,45)}else tone('triangle',r*2,due,.22,.35);
-    if(step%4===2)tone('sine',988,due,.11,.12);
     if(step%8===0)[4,6,8].forEach(m=>tone('triangle',r*m,due,beat*3.6,.05));
     if(step%8===5||step%8===7)tone('triangle',r*(step%16>8?12:9),due,.3,.09);
     due+=beat/2;step++}};
@@ -492,7 +491,7 @@ float hh=.32+n(vec2(lo,la)*4.+T*.12)*.95;
 u3=mix(u3,heat(min(hh,ld*1.25)),smoothstep(.12,.5,ld)*smoothstep(1.,.93,d));
 float hs=length(vec2((lo-.0932)*.63,la-.889));
 u3=mix(u3,vec3(1),smoothstep(.022,.016,hs));
-float rr=fract(T*.5);u3=mix(u3,vec3(1),smoothstep(.008,.0,abs(hs-.02-rr*.09))*(1.-rr));}
+u3=mix(u3,vec3(1),smoothstep(.006,.0,abs(hs-.05))*.7);}
 g=mix(g,u3,G.w);}
 g+=(h(gl_FragCoord.xy+fract(T)*61.)-.5)*.11;z=mix(z,g,min(S,1.));}
 o=vec4(z,1);}`;
@@ -520,8 +519,7 @@ function draw(t){
   const d=Math.min(devicePixelRatio||1,1.5),w=innerWidth*d|0,h=innerHeight*d|0;
   if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
   gl.viewport(0,0,w,h);
-  const s=on&&ac?ac.currentTime:t/1000,ph=(s%beat)/beat;
-  gl.uniform2f(U.R,w,h);gl.uniform1f(U.T,t/1000+7);gl.uniform1f(U.P,Math.exp(-ph*4)*(on?1.6:.5));
+    gl.uniform2f(U.R,w,h);gl.uniform1f(U.T,t/1000+7);gl.uniform1f(U.P,0);
   gl.uniform4fv(U.B,cur.slice(0,4));gl.uniform3fv(U.A,cur.slice(4,13));gl.uniform1f(U.S,cur[13]);gl.uniform4fv(U.G,cur.slice(14,18));
   gl.drawArrays(gl.TRIANGLES,0,3);
 }
